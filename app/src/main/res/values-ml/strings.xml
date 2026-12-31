@@ -1,0 +1,88 @@
+<resources>
+    <string name="app_name">CampusFit</string>
+
+    <!-- Navigation -->
+    <string name="tab_today">ഇന്ന്</string>
+    <string name="tab_week">ആഴ്ച</string>
+
+    <!-- Top bar / actions -->
+    <string name="action_clear_all">എല്ലാം മായ്ക്കുക</string>
+    <string name="action_clear_all_cd">എല്ലാ രേഖകളും മായ്ക്കുക</string>
+    <string name="action_edit_goal">ലക്ഷ്യം മാറ്റുക</string>
+    <string name="action_edit_goal_cd">ദൈനംദിന സജീവ മിനിറ്റ് ലക്ഷ്യം മാറ്റുക</string>
+    <string name="action_log_activity">വ്യായാമം ചേർക്കുക</string>
+    <string name="action_save">സേവ്</string>
+    <string name="action_cancel">റദ്ദാക്കുക</string>
+    <string name="action_undo">പിൻവലിക്കുക</string>
+    <string name="action_delete">നീക്കുക</string>
+    <string name="action_close">അടയ്ക്കുക</string>
+    <string name="language_switch_label">English</string>
+    <string name="language_switch_cd">Switch language to English</string>
+
+    <!-- Today screen -->
+    <string name="today_active_minutes_label">സജീവ മിനിറ്റുകൾ</string>
+    <string name="today_goal_progress">%1$d മിനിറ്റ് ലക്ഷ്യം</string>
+    <string name="today_goal_reached">ലക്ഷ്യം നേടി</string>
+    <string name="today_goal_reached_extra">ലക്ഷ്യം നേടി (+%1$d മിനിറ്റ്)</string>
+    <string name="today_minutes_remaining">%1$d മിനിറ്റ് ബാക്കി</string>
+    <string name="today_minutes_unit">മിനിറ്റ്</string>
+    <string name="today_ring_cd">ഇന്നത്തെ പുരോഗതി: %2$d സജീവ മിനിറ്റിൽ %1$d മിനിറ്റ്, %3$d ശതമാനം</string>
+    <string name="today_water_title">വെള്ളം</string>
+    <string name="today_water_value">%1$d mL</string>
+    <string name="today_water_add">+250 mL</string>
+    <string name="today_water_add_cd">250 മില്ലിലിറ്റർ വെള്ളം ചേർക്കുക</string>
+    <string name="today_water_undo_cd">ഇന്ന് അവസാനം ചേർത്ത വെള്ളം പിൻവലിക്കുക</string>
+    <string name="today_water_count_single">1 ഗ്ലാസ് ചേർത്തു</string>
+    <string name="today_water_count_plural">%1$d ഗ്ലാസ് ചേർത്തു</string>
+    <string name="today_water_empty">വെള്ളം കുടിക്കുമ്പോൾ +250 mL അമർത്തുക</string>
+    <string name="today_entries_title">ഇന്നത്തെ പ്രവർത്തനങ്ങൾ</string>
+    <string name="today_entries_empty_title">ഇന്ന് ഇതുവരെ ഒന്നും ചേർത്തിട്ടില്ല</string>
+    <string name="today_entries_empty_body">ക്ലാസുകൾക്കിടയിലെ ചെറിയ നടത്തവും ഇതിൽ ഉൾപ്പെടുത്താം. ചേർക്കാൻ വ്യായാമം ചേർക്കുക അമർത്തുക.</string>
+    <string name="today_delete_entry_cd">%1$s, %2$d മിനിറ്റ് നീക്കം ചെയ്യുക</string>
+    <string name="today_entry_deleted">%1$s (%2$d മിനിറ്റ്) നീക്കം ചെയ്തു</string>
+    <string name="today_water_undone">അവസാന 250 mL വെള്ളം പിൻവലിച്ചു</string>
+
+    <!-- Activity types -->
+    <string name="activity_walking">നടത്തം</string>
+    <string name="activity_cycling">സൈക്ലിംഗ്</string>
+    <string name="activity_badminton">ബാഡ്മിന്റൺ</string>
+    <string name="activity_gym">ജിം</string>
+    <string name="activity_other">മറ്റുള്ളവ</string>
+    <string name="activity_duration_format">%1$d മിനിറ്റ്</string>
+
+    <!-- Log activity sheet -->
+    <string name="log_sheet_title">വ്യായാമം ചേർക്കുക</string>
+    <string name="log_sheet_type_label">പ്രവർത്തനം</string>
+    <string name="log_sheet_minutes_label">മിനിറ്റ് (1–1440)</string>
+    <string name="log_sheet_minutes_placeholder">ഉദാ: 15</string>
+    <string name="log_sheet_error_empty">മിനിറ്റുകൾ പൂർണ്ണസംഖ്യയായി നൽകുക.</string>
+    <string name="log_sheet_error_invalid">1 മുതൽ 1440 വരെയുള്ള പൂർണ്ണസംഖ്യ നൽകുക.</string>
+    <string name="log_sheet_save_action">സേവ് ചെയ്യുക</string>
+
+    <!-- Edit goal dialog -->
+    <string name="goal_dialog_title">ദൈനംദിന ലക്ഷ്യം</string>
+    <string name="goal_dialog_body">ഓരോ ദിവസവും ലക്ഷ്യമിടുന്ന സജീവ മിനിറ്റുകൾ നൽകുക.</string>
+    <string name="goal_dialog_input_label">ദിവസേനയുള്ള മിനിറ്റുകൾ</string>
+    <string name="goal_dialog_error_empty">പൂർണ്ണസംഖ്യയായി മിനിറ്റുകൾ നൽകുക.</string>
+    <string name="goal_dialog_error_invalid">1 മുതൽ 1440 വരെയുള്ള പൂർണ്ണസംഖ്യ നൽകുക.</string>
+
+    <!-- Clear all dialog -->
+    <string name="clear_dialog_title">എല്ലാ രേഖകളും മായ്ക്കണോ?</string>
+    <string name="clear_dialog_body">ഈ ഉപകരണത്തിൽ സേവ് ചെയ്ത എല്ലാ വ്യായാമങ്ങളും വെള്ളത്തിന്റെ രേഖകളും മായ്ക്കും. ദൈനംദിന ലക്ഷ്യം (%1$d മിനിറ്റ്) മാറ്റില്ല.</string>
+    <string name="clear_dialog_confirm">എല്ലാം മായ്ക്കുക</string>
+    <string name="clear_done_message">എല്ലാ രേഖകളും മായ്ച്ചു</string>
+
+    <!-- Week screen -->
+    <string name="week_title">കഴിഞ്ഞ 7 ദിവസങ്ങൾ</string>
+    <string name="week_total_label">ആഴ്ചയിലെ ആകെ സജീവ സമയം</string>
+    <string name="week_average_label">ദൈനംദിന ശരാശരി</string>
+    <string name="week_water_total_label">ആകെ വെള്ളം</string>
+    <string name="week_empty_title">ഈ ആഴ്ച ഇതുവരെ രേഖകളില്ല</string>
+    <string name="week_empty_body">7 ദിവസത്തെ ചാർട്ട് കാണാൻ ഇന്ന് ടാബിൽ നിന്ന് വ്യായാമമോ വെള്ളമോ ചേർക്കുക.</string>
+    <string name="week_day_today">ഇന്ന്</string>
+    <string name="week_day_selected_minutes">%1$d സജീവ മിനിറ്റ്</string>
+    <string name="week_day_selected_water">%1$d mL വെള്ളം</string>
+    <string name="week_day_empty_entries">ഈ ദിവസം പ്രവർത്തനങ്ങളൊന്നും ചേർത്തിട്ടില്ല.</string>
+    <string name="week_bar_cd">%1$s: %2$d സജീവ മിനിറ്റ്, %3$d മില്ലിലിറ്റർ വെള്ളം</string>
+    <string name="week_goal_line_label">%1$d മിനിറ്റ് ലക്ഷ്യം</string>
+</resources>

@@ -42,6 +42,7 @@ import androidx.compose.ui.unit.dp
 import com.example.R
 import com.example.data.CampusDate
 import com.example.data.DaySummary
+import java.util.Locale
 
 @Composable
 fun WeekScreen(
@@ -50,6 +51,7 @@ fun WeekScreen(
     modifier: Modifier = Modifier,
 ) {
     val scrollState = rememberScrollState()
+    val locale = Locale.forLanguageTag(uiState.language.code)
     val selectedDay = uiState.selectedDaySummary
     val maxChartMinutes = maxOf(
         uiState.dailyGoalMinutes,
@@ -201,6 +203,7 @@ fun WeekScreen(
                             val isSelected = selectedDay?.dateKey == day.dateKey
                             WeekBarColumn(
                                 day = day,
+                                locale = locale,
                                 maxMinutes = maxChartMinutes,
                                 goalMinutes = uiState.dailyGoalMinutes,
                                 isSelected = isSelected,
@@ -251,7 +254,10 @@ fun WeekScreen(
 
             // Selected day details
             if (selectedDay != null) {
-                SelectedDayDetailCard(day = selectedDay)
+                SelectedDayDetailCard(
+                    day = selectedDay,
+                    locale = locale,
+                )
             }
 
             Spacer(modifier = Modifier.height(16.dp))
@@ -262,6 +268,7 @@ fun WeekScreen(
 @Composable
 private fun WeekBarColumn(
     day: DaySummary,
+    locale: Locale,
     maxMinutes: Int,
     goalMinutes: Int,
     isSelected: Boolean,
@@ -275,9 +282,9 @@ private fun WeekBarColumn(
         (day.activeMinutes.toFloat() / maxMinutes.toFloat()).coerceIn(0.08f, 1f)
     }
     val barHeight = if (day.activeMinutes == 0) 6.dp else (barAreaHeight * heightFraction)
-    val weekday = CampusDate.formatShortWeekday(day.dateKey)
+    val weekday = CampusDate.formatShortWeekday(day.dateKey, locale)
     val dayNumber = CampusDate.formatDayNumber(day.dateKey)
-    val fullDate = CampusDate.formatFullDate(day.dateKey)
+    val fullDate = CampusDate.formatFullDate(day.dateKey, locale)
     val barCd = stringResource(R.string.week_bar_cd, fullDate, day.activeMinutes, day.waterMl)
 
     val barColor = when {
@@ -373,7 +380,10 @@ private fun WeekBarColumn(
 }
 
 @Composable
-private fun SelectedDayDetailCard(day: DaySummary) {
+private fun SelectedDayDetailCard(
+    day: DaySummary,
+    locale: Locale,
+) {
     Surface(
         modifier = Modifier
             .fillMaxWidth()
@@ -390,29 +400,25 @@ private fun SelectedDayDetailCard(day: DaySummary) {
         ) {
             Row(
                 modifier = Modifier.fillMaxWidth(),
-                horizontalArrangement = Arrangement.SpaceBetween,
+                horizontalArrangement = Arrangement.spacedBy(8.dp),
                 verticalAlignment = Alignment.CenterVertically,
             ) {
-                Row(
-                    verticalAlignment = Alignment.CenterVertically,
-                    horizontalArrangement = Arrangement.spacedBy(8.dp),
-                ) {
+                Text(
+                    text = CampusDate.formatFullDate(day.dateKey, locale),
+                    style = MaterialTheme.typography.titleLarge,
+                    color = MaterialTheme.colorScheme.onSurface,
+                    modifier = Modifier.weight(1f, fill = false),
+                )
+                if (day.isToday) {
                     Text(
-                        text = CampusDate.formatFullDate(day.dateKey),
-                        style = MaterialTheme.typography.titleLarge,
-                        color = MaterialTheme.colorScheme.onSurface,
+                        text = stringResource(R.string.week_day_today),
+                        style = MaterialTheme.typography.labelSmall,
+                        color = MaterialTheme.colorScheme.onSecondary,
+                        modifier = Modifier
+                            .clip(RoundedCornerShape(50))
+                            .background(MaterialTheme.colorScheme.secondary)
+                            .padding(horizontal = 8.dp, vertical = 3.dp),
                     )
-                    if (day.isToday) {
-                        Text(
-                            text = stringResource(R.string.week_day_today),
-                            style = MaterialTheme.typography.labelSmall,
-                            color = MaterialTheme.colorScheme.onSecondary,
-                            modifier = Modifier
-                                .clip(RoundedCornerShape(50))
-                                .background(MaterialTheme.colorScheme.secondary)
-                                .padding(horizontal = 8.dp, vertical = 3.dp),
-                        )
-                    }
                 }
             }
 
@@ -476,6 +482,7 @@ private fun SelectedDayDetailCard(day: DaySummary) {
                     day.activities.forEach { entry ->
                         ActivityEntryRow(
                             entry = entry,
+                            locale = locale,
                             onDelete = null,
                         )
                     }

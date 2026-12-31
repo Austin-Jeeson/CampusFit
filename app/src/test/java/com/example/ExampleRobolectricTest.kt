@@ -174,7 +174,44 @@ class ExampleRobolectricTest {
 
         val state = CampusFitRepository(context).loadState()
         assertEquals(30, state.dailyGoalMinutes)
+        assertEquals(com.example.data.AppLanguage.ENGLISH, state.language)
         assertTrue(state.activities.isEmpty())
         assertTrue(state.waterEntries.isEmpty())
+    }
+
+    @Test
+    fun `language switch persists across relaunch and clear all`() {
+        val vm1 = CampusFitViewModel(repository, todayProvider = { "2026-12-31" })
+        assertEquals(com.example.data.AppLanguage.ENGLISH, vm1.uiState.value.language)
+
+        vm1.toggleLanguage()
+        assertEquals(com.example.data.AppLanguage.MALAYALAM, vm1.uiState.value.language)
+        vm1.logActivity(ActivityType.WALKING, "15")
+
+        // Relaunch with fresh repository and ViewModel
+        val reloaded = CampusFitViewModel(
+            repository = CampusFitRepository(context),
+            todayProvider = { "2026-12-31" },
+        )
+        assertEquals(com.example.data.AppLanguage.MALAYALAM, reloaded.uiState.value.language)
+        assertEquals(15, reloaded.uiState.value.todayActiveMinutes)
+
+        // Clear all entries preserves Malayalam language preference
+        reloaded.clearAllEntries()
+        assertEquals(0, reloaded.uiState.value.todayActiveMinutes)
+        assertEquals(com.example.data.AppLanguage.MALAYALAM, reloaded.uiState.value.language)
+
+        // Toggle back to English
+        reloaded.toggleLanguage()
+        assertEquals(com.example.data.AppLanguage.ENGLISH, reloaded.uiState.value.language)
+    }
+
+    @Test
+    fun `malayalam short weekday uses clean abbreviation without splitting characters`() {
+        val thursdayMl = com.example.data.CampusDate.formatShortWeekday(
+            "2026-12-31",
+            java.util.Locale.forLanguageTag("ml"),
+        )
+        assertEquals("വ്യാ", thursdayMl)
     }
 }

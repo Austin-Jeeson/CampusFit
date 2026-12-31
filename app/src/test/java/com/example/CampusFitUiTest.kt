@@ -101,4 +101,32 @@ class CampusFitUiTest {
             .assertIsDisplayed()
             .assertTextEquals("250 mL water")
     }
+
+    @Test
+    fun `language switch toggles UI live between English and Malayalam`() {
+        composeRule.setContent {
+            CampusFitTheme(darkTheme = false) {
+                CampusFitApp(viewModel = viewModel)
+            }
+        }
+        composeRule.waitForIdle()
+
+        // Default English
+        composeRule.onNodeWithTag("language_switch_button").assertIsDisplayed()
+        composeRule.onNodeWithTag("log_activity_button").assertTextEquals("Log activity")
+        composeRule.onNodeWithContentDescription("Switch language to Malayalam").performClick()
+        composeRule.waitForIdle()
+
+        // Switched to Malayalam
+        composeRule.onNodeWithContentDescription("Switch language to English").assertIsDisplayed()
+        composeRule.onNodeWithTag("log_activity_button").assertTextEquals("വ്യായാമം ചേർക്കുക")
+        composeRule.onNodeWithTag("tab_today").assertTextEquals("ഇന്ന്")
+        composeRule.onNodeWithTag("tab_week").assertTextEquals("ആഴ്ച")
+        composeRule.onNodeWithContentDescription("Switch language to English").performClick()
+        composeRule.waitForIdle()
+
+        // Back to English
+        composeRule.onNodeWithContentDescription("Switch language to Malayalam").assertIsDisplayed()
+        composeRule.onNodeWithTag("log_activity_button").assertTextEquals("Log activity")
+    }
 }

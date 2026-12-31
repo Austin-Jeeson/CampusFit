@@ -59,6 +59,7 @@ import androidx.compose.ui.unit.dp
 import com.example.R
 import com.example.data.ActivityEntry
 import com.example.data.CampusDate
+import java.util.Locale
 
 @Composable
 fun TodayScreen(
@@ -71,7 +72,8 @@ fun TodayScreen(
     modifier: Modifier = Modifier,
 ) {
     val scrollState = rememberScrollState()
-    val headerDate = CampusDate.formatHeaderDate(uiState.todayKey)
+    val locale = Locale.forLanguageTag(uiState.language.code)
+    val headerDate = CampusDate.formatHeaderDate(uiState.todayKey, locale)
 
     Box(
         modifier = modifier.fillMaxSize(),
@@ -170,6 +172,7 @@ fun TodayScreen(
                     uiState.todayActivities.forEach { entry ->
                         ActivityEntryRow(
                             entry = entry,
+                            locale = locale,
                             onDelete = { onDeleteActivity(entry) },
                         )
                     }
@@ -521,6 +524,7 @@ fun ActivityEntryRow(
     entry: ActivityEntry,
     onDelete: (() -> Unit)?,
     modifier: Modifier = Modifier,
+    locale: Locale = Locale.getDefault(),
 ) {
     val label = stringResource(entry.type.labelRes)
     val deleteCd = stringResource(R.string.today_delete_entry_cd, label, entry.minutes)
@@ -569,7 +573,7 @@ fun ActivityEntryRow(
                 )
                 if (entry.createdAtMillis > 0L) {
                     Text(
-                        text = CampusDate.formatShortTime(entry.createdAtMillis),
+                        text = CampusDate.formatShortTime(entry.createdAtMillis, locale),
                         style = MaterialTheme.typography.bodySmall,
                         color = MaterialTheme.colorScheme.onSurfaceVariant,
                     )

@@ -4,6 +4,7 @@ import androidx.lifecycle.ViewModel
 import androidx.lifecycle.ViewModelProvider
 import com.example.data.ActivityEntry
 import com.example.data.ActivityType
+import com.example.data.AppLanguage
 import com.example.data.CampusDate
 import com.example.data.CampusFitRepository
 import com.example.data.CampusFitStoreState
@@ -25,6 +26,7 @@ enum class CampusTab {
 
 data class CampusFitUiState(
     val selectedTab: CampusTab = CampusTab.TODAY,
+    val language: AppLanguage = AppLanguage.ENGLISH,
     val todayKey: String = "",
     val dailyGoalMinutes: Int = DEFAULT_DAILY_GOAL_MINUTES,
     val todayActivities: List<ActivityEntry> = emptyList(),
@@ -73,6 +75,17 @@ class CampusFitViewModel(
                 selectedWeekDayKey = currentTodayKey
             }
         }
+        publishState()
+    }
+
+    fun toggleLanguage() {
+        setLanguage(storeState.language.toggled())
+    }
+
+    fun setLanguage(language: AppLanguage) {
+        if (storeState.language == language) return
+        storeState = storeState.copy(language = language)
+        repository.saveState(storeState)
         publishState()
     }
 
@@ -238,6 +251,7 @@ class CampusFitViewModel(
 
         return CampusFitUiState(
             selectedTab = currentTab,
+            language = storeState.language,
             todayKey = todayKey,
             dailyGoalMinutes = goal,
             todayActivities = todayActivities,

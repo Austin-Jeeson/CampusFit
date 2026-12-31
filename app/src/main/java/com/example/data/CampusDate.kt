@@ -61,9 +61,23 @@ object CampusDate {
         return SimpleDateFormat("EEE, MMM d", locale).format(cal.time)
     }
 
+    private val malayalamWeekdays = mapOf(
+        Calendar.SUNDAY to "ഞാ",
+        Calendar.MONDAY to "തി",
+        Calendar.TUESDAY to "ചൊ",
+        Calendar.WEDNESDAY to "ബു",
+        Calendar.THURSDAY to "വ്യാ",
+        Calendar.FRIDAY to "വെ",
+        Calendar.SATURDAY to "ശ",
+    )
+
     fun formatShortWeekday(dateKey: String, locale: Locale = Locale.getDefault()): String {
         val cal = parseKey(dateKey)
-        return SimpleDateFormat("EEE", locale).format(cal.time).take(3)
+        return if (locale.language == "ml") {
+            malayalamWeekdays[cal.get(Calendar.DAY_OF_WEEK)] ?: ""
+        } else {
+            SimpleDateFormat("EEE", locale).format(cal.time).replace(".", "")
+        }
     }
 
     fun formatDayNumber(dateKey: String): String {

@@ -1,20 +1,30 @@
 package com.example
 
+import android.content.res.Configuration
 import android.os.Bundle
 import androidx.activity.ComponentActivity
 import androidx.activity.compose.BackHandler
 import androidx.activity.compose.setContent
 import androidx.activity.enableEdgeToEdge
+import androidx.compose.foundation.BorderStroke
+import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.BoxWithConstraints
+import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxSize
+import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.layout.width
+import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.BarChart
 import androidx.compose.material.icons.filled.Today
 import androidx.compose.material.icons.outlined.BarChart
 import androidx.compose.material.icons.outlined.DeleteSweep
 import androidx.compose.material.icons.outlined.Today
+import androidx.compose.material.icons.outlined.Translate
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
@@ -25,6 +35,8 @@ import androidx.compose.material3.NavigationBarItemDefaults
 import androidx.compose.material3.NavigationRail
 import androidx.compose.material3.NavigationRailItem
 import androidx.compose.material3.NavigationRailItemDefaults
+import androidx.compose.material3.OutlinedButton
+import androidx.compose.material3.ButtonDefaults
 import androidx.compose.material3.Scaffold
 import androidx.compose.material3.SnackbarDuration
 import androidx.compose.material3.SnackbarHost
@@ -34,6 +46,7 @@ import androidx.compose.material3.Text
 import androidx.compose.material3.TopAppBar
 import androidx.compose.material3.TopAppBarDefaults
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.runtime.DisposableEffect
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
@@ -43,9 +56,13 @@ import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.platform.LocalConfiguration
 import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.platform.LocalResources
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.semantics.contentDescription
+import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.Lifecycle
@@ -53,6 +70,7 @@ import androidx.lifecycle.LifecycleEventObserver
 import androidx.lifecycle.compose.LocalLifecycleOwner
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.lifecycle.viewmodel.compose.viewModel
+import com.example.data.AppLanguage
 import com.example.data.CampusDate
 import com.example.data.CampusFitRepository
 import com.example.ui.CampusFitViewModel
@@ -63,6 +81,9 @@ import com.example.ui.LogActivityBottomSheet
 import com.example.ui.TodayScreen
 import com.example.ui.WeekScreen
 import com.example.ui.theme.CampusFitTheme
+import com.example.ui.theme.NotoSansMalayalamFontFamily
+import com.example.ui.theme.PlusJakartaSansFontFamily
+import java.util.Locale
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.launch
 
@@ -71,12 +92,13 @@ class MainActivity : ComponentActivity() {
         super.onCreate(savedInstanceState)
         enableEdgeToEdge()
         setContent {
-            CampusFitTheme {
-                val context = LocalContext.current
-                val repository = remember(context) { CampusFitRepository(context) }
-                val viewModel: CampusFitViewModel = viewModel(
-                    factory = CampusFitViewModel.Factory(repository),
-                )
+            val context = LocalContext.current
+            val repository = remember(context) { CampusFitRepository(context) }
+            val viewModel: CampusFitViewModel = viewModel(
+                factory = CampusFitViewModel.Factory(repository),
+            )
+            val uiState by viewModel.uiState.collectAsStateWithLifecycle()
+            CampusFitTheme(useMalayalam = uiState.language == AppLanguage.MALAYALAM) {
                 CampusFitApp(viewModel = viewModel)
             }
         }
@@ -87,6 +109,34 @@ class MainActivity : ComponentActivity() {
 @Composable
 fun CampusFitApp(viewModel: CampusFitViewModel) {
     val uiState by viewModel.uiState.collectAsStateWithLifecycle()
+    val baseContext = LocalContext.current
+    val baseConfiguration = LocalConfiguration.current
+    val locale = remember(uiState.language) { Locale.forLanguageTag(uiState.language.code) }
+    val localizedConfiguration = remember(baseConfiguration, locale) {
+        Configuration(baseConfiguration).apply { setLocale(locale) }
+    }
+    val localizedContext = remember(baseContext, localizedConfiguration) {
+        baseContext.createConfigurationContext(localizedConfiguration)
+    }
+
+    CompositionLocalProvider(
+        LocalContext provides localizedContext,
+        LocalConfiguration provides localizedConfiguration,
+        LocalResources provides localizedContext.resources,
+    ) {
+        CampusFitAppContent(
+            viewModel = viewModel,
+            uiState = uiState,
+        )
+    }
+}
+
+@OptIn(ExperimentalMaterial3Api::class)
+@Composable
+private fun CampusFitAppContent(
+    viewModel: CampusFitViewModel,
+    uiState: com.example.ui.CampusFitUiState,
+) {
     val snackbarHostState = remember { SnackbarHostState() }
     val scope = rememberCoroutineScope()
     val lifecycleOwner = LocalLifecycleOwner.current
@@ -143,6 +193,40 @@ fun CampusFitApp(viewModel: CampusFitViewModel) {
                         )
                     },
                     actions = {
+                        val switchCd = stringResource(R.string.language_switch_cd)
+                        OutlinedButton(
+                            onClick = { viewModel.toggleLanguage() },
+                            modifier = Modifier
+                                .heightIn(min = 48.dp)
+                                .semantics { contentDescription = switchCd }
+                                .testTag("language_switch_button"),
+                            shape = RoundedCornerShape(50),
+                            border = BorderStroke(1.dp, MaterialTheme.colorScheme.outline),
+                            colors = ButtonDefaults.outlinedButtonColors(
+                                containerColor = MaterialTheme.colorScheme.surfaceContainerLowest,
+                                contentColor = MaterialTheme.colorScheme.onSurface,
+                            ),
+                            contentPadding = PaddingValues(horizontal = 12.dp, vertical = 6.dp),
+                        ) {
+                            Icon(
+                                imageVector = Icons.Outlined.Translate,
+                                contentDescription = null,
+                                modifier = Modifier.size(16.dp),
+                            )
+                            Spacer(modifier = Modifier.width(6.dp))
+                            Text(
+                                text = stringResource(R.string.language_switch_label),
+                                style = MaterialTheme.typography.labelMedium.copy(
+                                    fontFamily = if (uiState.language == AppLanguage.ENGLISH) {
+                                        NotoSansMalayalamFontFamily
+                                    } else {
+                                        PlusJakartaSansFontFamily
+                                    },
+                                ),
+                                maxLines = 1,
+                            )
+                        }
+
                         IconButton(
                             onClick = { showClearDialog = true },
                             enabled = uiState.hasAnyEntries,

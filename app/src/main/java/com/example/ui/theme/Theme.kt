@@ -87,6 +87,7 @@ val CampusFitShapes = Shapes(
 @Composable
 fun CampusFitTheme(
     darkTheme: Boolean = isSystemInDarkTheme(),
+    useMalayalam: Boolean = false,
     content: @Composable () -> Unit,
 ) {
     val colorScheme = if (darkTheme) CampusFitDarkColorScheme else CampusFitLightColorScheme
@@ -104,7 +105,7 @@ fun CampusFitTheme(
 
     MaterialTheme(
         colorScheme = colorScheme,
-        typography = CampusFitTypography,
+        typography = campusFitTypography(useMalayalam),
         shapes = CampusFitShapes,
         content = content,
     )

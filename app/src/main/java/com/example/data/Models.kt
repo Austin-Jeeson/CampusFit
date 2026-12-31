@@ -46,8 +46,24 @@ data class WaterEntry(
     val createdAtMillis: Long,
 )
 
+enum class AppLanguage(val code: String) {
+    ENGLISH("en"),
+    MALAYALAM("ml");
+
+    fun toggled(): AppLanguage = when (this) {
+        ENGLISH -> MALAYALAM
+        MALAYALAM -> ENGLISH
+    }
+
+    companion object {
+        fun fromCode(code: String?): AppLanguage =
+            entries.firstOrNull { it.code.equals(code, ignoreCase = true) } ?: ENGLISH
+    }
+}
+
 data class CampusFitStoreState(
     val dailyGoalMinutes: Int = DEFAULT_DAILY_GOAL_MINUTES,
+    val language: AppLanguage = AppLanguage.ENGLISH,
     val activities: List<ActivityEntry> = emptyList(),
     val waterEntries: List<WaterEntry> = emptyList(),
 )

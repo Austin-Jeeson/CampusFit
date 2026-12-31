@@ -30,6 +30,7 @@ class CampusFitRepository(
         val root = JSONObject()
         val safeGoal = state.dailyGoalMinutes.coerceIn(MIN_MINUTES, MAX_MINUTES)
         root.put(FIELD_GOAL, safeGoal)
+        root.put(FIELD_LANGUAGE, state.language.code)
 
         val activitiesArray = JSONArray()
         state.activities.forEach { entry ->
@@ -63,6 +64,7 @@ class CampusFitRepository(
             val goal = root.optInt(FIELD_GOAL, DEFAULT_DAILY_GOAL_MINUTES)
                 .takeIf { it in MIN_MINUTES..MAX_MINUTES }
                 ?: DEFAULT_DAILY_GOAL_MINUTES
+            val language = AppLanguage.fromCode(root.optString(FIELD_LANGUAGE, AppLanguage.ENGLISH.code))
 
             val activities = mutableListOf<ActivityEntry>()
             val activitiesArray = root.optJSONArray(FIELD_ACTIVITIES) ?: JSONArray()
@@ -103,6 +105,7 @@ class CampusFitRepository(
 
             CampusFitStoreState(
                 dailyGoalMinutes = goal,
+                language = language,
                 activities = activities,
                 waterEntries = waterEntries,
             )
@@ -116,6 +119,7 @@ class CampusFitRepository(
         const val KEY_STATE_JSON = "campusfit_state_json"
 
         private const val FIELD_GOAL = "dailyGoalMinutes"
+        private const val FIELD_LANGUAGE = "languageCode"
         private const val FIELD_ACTIVITIES = "activities"
         private const val FIELD_WATER = "waterEntries"
         private const val FIELD_ID = "id"
